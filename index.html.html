@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GTT Telecom Incident Analysis — Power BI Style Dashboard</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            surface: '#0f172a',
+            panel: '#1e293b',
+            panelSoft: '#253349',
+            accentCyan: '#06b6d4',
+            accentBlue: '#3b82f6',
+            accentEmerald: '#10b981',
+            accentAmber: '#f59e0b',
+            accentRose: '#f43f5e'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Sleek dark-mode Power BI inspired styling */
+    body {
+      background: radial-gradient(circle at top right, #0c2a42 0%, #0f172a 42%, #020617 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(59, 130, 246, 0.24));
+      border-color: rgba(6, 182, 212, 0.65);
+      color: #ffffff;
+    }
+    .city-pill.active {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      color: #020617;
+      font-weight: 700;
+      border-color: transparent;
+      box-shadow: 0 4px 14px -2px rgba(6, 182, 212, 0.45);
+    }
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.28s ease-out;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 290px;
+    }
+    .chart-box-tall {
+      position: relative;
+      width: 100%;
+      height: 330px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
+
+  <div class="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- ==================== HEADER ==================== -->
+    <header class="glass-card rounded-2xl p-5 sm:p-6 mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 shrink-0">
+          <svg class="w-7 h-7 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              Live Interactive Report
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-600/60 text-slate-200 text-[11px] font-semibold">
+              <svg class="w-3 h-3 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              Sonalika Roy
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">GTT Telecom Incident Analysis</h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">SLA Deep Dive, Agent &amp; Team Performance, Root Cause &amp; Customer Impact</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="openDaxModal" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          DAX Measures Reference
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== NAVIGATION TABS ==================== -->
+    <nav class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6" aria-label="Dashboard Sections">
+      <button data-tab="overview" class="nav-btn active flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl border border-slate-700/60 bg-slate-900/60 text-slate-300 hover:bg-slate-800/80 hover:text-white transition text-xs sm:text-sm font-semibold cursor-pointer">
+        <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        <span>Executive Overview</span>
+      </button>
+
+      <button data-tab="sla" class="nav-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl border border-slate-700/60 bg-slate-900/60 text-slate-300 hover:bg-slate-800/80 hover:text-white transition text-xs sm:text-sm font-semibold cursor-pointer">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>SLA Deep Dive</span>
+      </button>
+
+      <button data-tab="agents" class="nav-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl border border-slate-700/60 bg-slate-900/60 text-slate-300 hover:bg-slate-800/80 hover:text-white transition text-xs sm:text-sm font-semibold cursor-pointer">
+        <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Agent &amp; Team Performance</span>
+      </button>
+
+      <button data-tab="rootcause" class="nav-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl border border-slate-700/60 bg-slate-900/60 text-slate-300 hover:bg-slate-800/80 hover:text-white transition text-xs sm:text-sm font-semibold cursor-pointer">
+        <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        <span>Root Cause &amp; Impact</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: EXECUTIVE OVERVIEW ==================== -->
+    <section id="tab-overview" class="tab-pane active space-y-6">
+      <!-- Interactive City Filter Pills -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-semibold text-slate-300">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+          <span>Filter by City:</span>
+        </div>
+        <div id="cityFilterPills" class="flex flex-wrap gap-2">
+          <button data-city="All" class="city-pill active px-3.5 py-1.5 rounded-full border border-slate-600/70 bg-slate-800/70 text-slate-200 text-xs font-medium transition cursor-pointer">All Cities</button>
+          <button data-city="Bengaluru" class="city-pill px-3.5 py-1.5 rounded-full border border-slate-600/70 bg-slate-800/70 text-slate-200 text-xs font-medium hover:border-cyan-400/60 transition cursor-pointer">Bengaluru</button>
+          <button data-city="Mumbai" class="city-pill px-3.5 py-1.5 rounded-full border border-slate-600/70 bg-slate-800/70 text-slate-200 text-xs font-medium hover:border-cyan-400/60 transition cursor-pointer">Mumbai</button>
+          <button data-city="Hyderabad" class="city-pill px-3.5 py-1.5 rounded-full border border-slate-600/70 bg-slate-800/70 text-slate-200 text-xs font-medium hover:border-cyan-400/60 transition cursor-pointer">Hyderabad</button>
+          <button data-city="Nashik" class="city-pill px-3.5 py-1.5 rounded-full border border-slate-600/70 bg-slate-800/70 text-slate-200 text-xs font-medium hover:border-cyan-400/60 transition cursor-pointer">Nashik</button>
+          <button data-city="Chennai" class="city-pill px-3.5 py-1.5 rounded-full border border-slate-600/70 bg-slate-800/70 text-slate-200 text-xs font-medium hover:border-cyan-400/60 transition cursor-pointer">Chennai</button>
+          <button data-city="Delhi" class="city-pill px-3.5 py-1.5 rounded-full border border-slate-600/70 bg-slate-800/70 text-slate-200 text-xs font-medium hover:border-cyan-400/60 transition cursor-pointer">Delhi</button>
+          <button data-city="Pune" class="city-pill px-3.5 py-1.5 rounded-full border border-slate-600/70 bg-slate-800/70 text-slate-200 text-xs font-medium hover:border-cyan-400/60 transition cursor-pointer">Pune</button>
+        </div>
+      </div>
+
+      <!-- 6 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <div class="glass-card rounded-2xl p-4 border-t-2 border-t-cyan-400">
+          <p class="text-xs font-medium text-slate-400">Total Tickets</p>
+          <p id="kpiTotal" class="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">500</p>
+          <p id="kpiTotalSub" class="text-[11px] text-cyan-400 font-medium mt-1">All 7 operational cities</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-t-2 border-t-emerald-400">
+          <p class="text-xs font-medium text-slate-400">Closed Tickets</p>
+          <p id="kpiClosed" class="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">445</p>
+          <p id="kpiOpenSub" class="text-[11px] text-emerald-400 font-medium mt-1">Open: 55 (11.0%)</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-t-2 border-t-blue-400">
+          <p class="text-xs font-medium text-slate-400">Avg. Resolution Time</p>
+          <p id="kpiResTime" class="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">29.35 <span class="text-sm font-semibold text-slate-400">hrs</span></p>
+          <p class="text-[11px] text-blue-400 font-medium mt-1">Target: 32.00 hrs</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-t-2 border-t-amber-400">
+          <p class="text-xs font-medium text-slate-400">Overall SLA Met</p>
+          <p id="kpiSlaPct" class="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">48.4%</p>
+          <p id="kpiSlaSub" class="text-[11px] text-amber-400 font-medium mt-1">242 Met / 258 Missed</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-t-2 border-t-rose-400">
+          <p class="text-xs font-medium text-slate-400">Customers Affected</p>
+          <p id="kpiCust" class="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">76K</p>
+          <p id="kpiCustSub" class="text-[11px] text-rose-400 font-medium mt-1">Cumulative impact</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-t-2 border-t-purple-400">
+          <p class="text-xs font-medium text-slate-400">Escalated Tickets</p>
+          <p id="kpiEscalated" class="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">248</p>
+          <p id="kpiEscSub" class="text-[11px] text-purple-300 font-medium mt-1">49.6% escalation rate</p>
+        </div>
+      </div>
+
+      <!-- Overview Charts Row 1 -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">Count of Tickets by City</h3>
+              <p class="text-xs text-slate-400">Bengaluru (82), Mumbai (78), and Hyderabad (71) lead ticket volume</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-400 text-[11px] font-semibold">Horizontal Bar</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="ovCityChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">Count of Tickets by Incident Type</h3>
+              <p class="text-xs text-slate-400">Fiber Cut (78) is the most frequent disruption category</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 text-[11px] font-semibold">Bar Chart</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="ovIncidentChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overview Charts Row 2 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">Ticket Volume by Priority</h3>
+              <p class="text-xs text-slate-400">High priority represents 36.0% of all incidents</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 text-[11px] font-semibold">Doughnut</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="ovPriorityChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">SLA Status Distribution</h3>
+              <p class="text-xs text-slate-400">51.6% of tickets missed agreed SLA thresholds</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[11px] font-semibold">Doughnut</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="ovSlaStatusChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SLA DEEP DIVE ==================== -->
+    <section id="tab-sla" class="tab-pane space-y-6">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">SLA % Compliance by City</h3>
+              <p class="text-xs text-slate-400">Delhi leads at 61%; Nashik trails at 39% compliance</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold">% Met</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="slaCityChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">SLA % Compliance by Incident Type</h3>
+              <p class="text-xs text-slate-400">DNS Issue (62%) leads; BGP Flap (40%) has the lowest compliance</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-400 text-[11px] font-semibold">Bar Chart</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="slaIncidentChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">SLA % by Priority</h3>
+              <p class="text-xs text-slate-400">High-priority tickets struggle most (39%)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 text-[11px] font-semibold">Priority</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="slaPriorityChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 xl:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">Avg. Resolution Time by Incident Type (hrs)</h3>
+              <p class="text-xs text-slate-400">Circuit Down (34.5 hrs) &amp; Hardware Failure (33.8 hrs) exceed the 32 hr target</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 text-[11px] font-semibold">Area Trend</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="slaResTimeChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: AGENT & TEAM PERFORMANCE ==================== -->
+    <section id="tab-agents" class="tab-pane space-y-6">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">Count of Tickets by Agent</h3>
+              <p class="text-xs text-slate-400">Pooja (56) &amp; Sneha (51) highlighted as top workload volume</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-400 text-[11px] font-semibold">Workload</span>
+          </div>
+          <div class="chart-box-tall">
+            <canvas id="agentVolumeChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">Avg. Resolution Hours by Agent</h3>
+              <p class="text-xs text-slate-400">Riya (26.37 hrs) is fastest; Vikram (35.67 hrs) is longest</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 text-[11px] font-semibold">Hours</span>
+          </div>
+          <div class="chart-box-tall">
+            <canvas id="agentResTimeChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">SLA % Compliance by Agent</h3>
+              <p class="text-xs text-slate-400">Karan (59%) and Priya (57%) top individual SLA compliance</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold">% Met</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="agentSlaChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">Team Analysis: Avg. Resolution vs. SLA %</h3>
+              <p class="text-xs text-slate-400">NOC delivers the strongest balance (27.4 hrs, 53% SLA)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 text-[11px] font-semibold">Scatter Plot</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="teamScatterChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ROOT CAUSE & IMPACT ==================== -->
+    <section id="tab-rootcause" class="tab-pane space-y-6">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">Incidents by Root Cause</h3>
+              <p class="text-xs text-slate-400">Hardware Failure (90) &amp; Human Error (89) drive the most outages</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[11px] font-semibold">Volume</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="rcIncidentsChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">Escalated Tickets by Root Cause</h3>
+              <p class="text-xs text-slate-400">Total 248 escalations &bull; Bar count + trend overlay</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 text-[11px] font-semibold">Combo Chart</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="rcEscalatedChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
+        <div class="glass-card rounded-2xl p-5 xl:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">SLA % by Root Cause</h3>
+              <p class="text-xs text-slate-400">Power Failure (35%) shows the lowest SLA compliance</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold">% Met</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="rcSlaChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Strategic Recommendation Matrix Table -->
+        <div class="glass-card rounded-2xl p-5 xl:col-span-3 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-white">Strategic Recommendation Matrix</h3>
+                <p class="text-xs text-slate-400">Prioritized operational actions mapped directly to report findings</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-400 text-[11px] font-semibold">Action Plan</span>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-700/60">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-800/90 text-slate-300 uppercase text-[11px] tracking-wider">
+                  <tr>
+                    <th class="px-4 py-3 font-semibold">Observed Issue</th>
+                    <th class="px-4 py-3 font-semibold">Recommended Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700/50 bg-slate-900/40">
+                  <tr class="hover:bg-slate-800/50 transition">
+                    <td class="px-4 py-3 font-semibold text-amber-300 whitespace-nowrap">Long resolution time</td>
+                    <td class="px-4 py-3 text-slate-200">Conduct agent training or refresher</td>
+                  </tr>
+                  <tr class="hover:bg-slate-800/50 transition">
+                    <td class="px-4 py-3 font-semibold text-rose-300 whitespace-nowrap">High escalations</td>
+                    <td class="px-4 py-3 text-slate-200">Improve Level 1 troubleshooting process</td>
+                  </tr>
+                  <tr class="hover:bg-slate-800/50 transition">
+                    <td class="px-4 py-3 font-semibold text-rose-400 whitespace-nowrap">High Hardware Failure</td>
+                    <td class="px-4 py-3 text-slate-200">Increase preventive maintenance, focus on better infrastructure</td>
+                  </tr>
+                  <tr class="hover:bg-slate-800/50 transition">
+                    <td class="px-4 py-3 font-semibold text-cyan-300 whitespace-nowrap">High customer impact</td>
+                    <td class="px-4 py-3 text-slate-200">Prioritize critical incidents</td>
+                  </tr>
+                  <tr class="hover:bg-slate-800/50 transition">
+                    <td class="px-4 py-3 font-semibold text-blue-300 whitespace-nowrap">Low SLA performance</td>
+                    <td class="px-4 py-3 text-slate-200">Review escalation process</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-8 pt-5 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <p>Prepared by <span class="text-white font-semibold">Sonalika Roy</span> &bull; <a href="mailto:roysonalikansk@gmail.com" class="text-cyan-400 hover:underline">roysonalikansk@gmail.com</a></p>
+      <p>GTT Telecom Incident Analysis &bull; Power BI Interactive Web Report</p>
+    </footer>
+  </div>
+
+  <!-- ==================== DAX MEASURES REFERENCE MODAL ==================== -->
+  <div id="daxModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-card rounded-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto p-6 border border-slate-600/60 shadow-2xl">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-700/60">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">DAX Measures Reference</h3>
+          <p class="text-xs text-slate-400">Cleaned formulas from the GTT Telecom Incident Analysis Power BI report</p>
+        </div>
+        <button id="closeDaxModal" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/60">
+          <p class="text-cyan-400 font-bold mb-1">Total Tickets</p>
+          <code class="text-slate-200 font-mono break-all">Total Tickets = COUNT(Tickets[Ticket ID])</code>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/60">
+          <p class="text-emerald-400 font-bold mb-1">Open &amp; Closed Tickets</p>
+          <code class="text-slate-200 font-mono break-all block mb-1">Open Tickets = CALCULATE(COUNT(Tickets[Ticket ID]), Tickets[Status] = "Open")</code>
+          <code class="text-slate-200 font-mono break-all">Closed Tickets = CALCULATE(COUNT(Tickets[Ticket ID]), Tickets[Status] = "Closed")</code>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/60">
+          <p class="text-blue-400 font-bold mb-1">Average Resolution Time</p>
+          <code class="text-slate-200 font-mono break-all">Average Resolution Time = AVERAGE(Tickets[Resolution Time Hours])</code>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/60">
+          <p class="text-amber-400 font-bold mb-1">SLA % Compliance</p>
+          <code class="text-slate-200 font-mono break-all">SLA % = DIVIDE(CALCULATE(COUNT(Tickets[Ticket ID]), Tickets[SLA Status] = "Met"), [Total Tickets], 0)</code>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/60">
+          <p class="text-rose-400 font-bold mb-1">Tickets Exceeding SLA (Missed)</p>
+          <code class="text-slate-200 font-mono break-all">Tickets Exceeding SLA = CALCULATE(COUNT(Tickets[Ticket ID]), Tickets[SLA Status] = "Missed")</code>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/60">
+          <p class="text-rose-300 font-bold mb-1">Total Customers Affected</p>
+          <code class="text-slate-200 font-mono break-all">Total Cust. Affected = SUM(Tickets[Customers Affected])</code>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/60">
+          <p class="text-purple-300 font-bold mb-1">Escalated Tickets</p>
+          <code class="text-slate-200 font-mono break-all">Escalated Tickets = CALCULATE(COUNT(Tickets[Ticket ID]), Tickets[Escalated] = "Yes")</code>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/60">
+          <p class="text-cyan-300 font-bold mb-1">SLA Gap</p>
+          <code class="text-slate-200 font-mono break-all">SLA Gap = [Target SLA] - [SLA %]</code>
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end">
+        <button id="doneDaxModal" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition cursor-pointer">
+          Close Reference
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global Chart.js styling defaults
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.font.family = 'Inter, sans-serif';
+    Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+    Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(2, 6, 23, 0.96)';
+    Chart.defaults.plugins.tooltip.titleColor = '#f8fafc';
+    Chart.defaults.plugins.tooltip.bodyColor = '#e2e8f0';
+    Chart.defaults.plugins.tooltip.borderColor = 'rgba(148, 163, 184, 0.25)';
+    Chart.defaults.plugins.tooltip.borderWidth = 1;
+    Chart.defaults.plugins.tooltip.padding = 10;
+    Chart.defaults.plugins.tooltip.cornerRadius = 8;
+
+    // ==================== REPORT DATASETS ====================
+    const cityData = [
+      { city: 'Bengaluru', tickets: 82, slaPct: 52 },
+      { city: 'Mumbai', tickets: 78, slaPct: 44 },
+      { city: 'Hyderabad', tickets: 71, slaPct: 49 },
+      { city: 'Nashik', tickets: 70, slaPct: 39 },
+      { city: 'Chennai', tickets: 67, slaPct: 49 },
+      { city: 'Delhi', tickets: 66, slaPct: 61 },
+      { city: 'Pune', tickets: 66, slaPct: 45 }
+    ];
+
+    const incidentTypes = ['Fiber Cut', 'BGP Flap', 'Circuit Down', 'DNS Issue', 'Packet Loss', 'Hardware Failure', 'High Latency', 'Internet Down'];
+    const incidentCounts = [78, 69, 68, 66, 63, 57, 56, 43];
+
+    // ==================== TAB 1: EXECUTIVE OVERVIEW ====================
+    const ovCityChart = new Chart(document.getElementById('ovCityChart'), {
+      type: 'bar',
+      data: {
+        labels: cityData.map(d => d.city),
+        datasets: [{
+          label: 'Tickets',
+          data: cityData.map(d => d.tickets),
+          backgroundColor: cityData.map(() => '#06b6d4'),
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, max: 95, grid: { color: 'rgba(148,163,184,0.1)' } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+
+    const ovIncidentChart = new Chart(document.getElementById('ovIncidentChart'), {
+      type: 'bar',
+      data: {
+        labels: incidentTypes,
+        datasets: [{
+          label: 'Tickets',
+          data: incidentCounts,
+          backgroundColor: '#3b82f6',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, max: 90, grid: { color: 'rgba(148,163,184,0.1)' } },
+          x: { grid: { display: false }, ticks: { maxRotation: 30, minRotation: 0, font: { size: 11 } } }
+        }
+      }
+    });
+
+    const ovPriorityChart = new Chart(document.getElementById('ovPriorityChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['High: 180 (36.0%)', 'Medium: 161 (32.2%)', 'Low: 159 (31.8%)'],
+        datasets: [{
+          data: [180, 161, 159],
+          backgroundColor: ['#f43f5e', '#f59e0b', '#10b981'],
+          borderWidth: 0,
+          hoverOffset: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '62%',
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, color: '#cbd5e1', font: { size: 11 } } }
+        }
+      }
+    });
+
+    const ovSlaStatusChart = new Chart(document.getElementById('ovSlaStatusChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Met: 242 (48.4%)', 'Missed: 258 (51.6%)'],
+        datasets: [{
+          data: [242, 258],
+          backgroundColor: ['#10b981', '#f43f5e'],
+          borderWidth: 0,
+          hoverOffset: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '62%',
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, color: '#cbd5e1', font: { size: 11 } } }
+        }
+      }
+    });
+
+    // Interactive City Filter Logic (Proportional Updates on Executive Overview)
+    const cityButtons = document.querySelectorAll('.city-pill');
+    cityButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        cityButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const selected = btn.getAttribute('data-city');
+        const kpiTotal = document.getElementById('kpiTotal');
+        const kpiTotalSub = document.getElementById('kpiTotalSub');
+        const kpiClosed = document.getElementById('kpiClosed');
+        const kpiOpenSub = document.getElementById('kpiOpenSub');
+        const kpiResTime = document.getElementById('kpiResTime');
+        const kpiSlaPct = document.getElementById('kpiSlaPct');
+        const kpiSlaSub = document.getElementById('kpiSlaSub');
+        const kpiCust = document.getElementById('kpiCust');
+        const kpiCustSub = document.getElementById('kpiCustSub');
+        const kpiEscalated = document.getElementById('kpiEscalated');
+        const kpiEscSub = document.getElementById('kpiEscSub');
+
+        if (selected === 'All') {
+          kpiTotal.textContent = '500';
+          kpiTotalSub.textContent = 'All 7 operational cities';
+          kpiClosed.textContent = '445';
+          kpiOpenSub.textContent = 'Open: 55 (11.0%)';
+          kpiResTime.innerHTML = '29.35 <span class="text-sm font-semibold text-slate-400">hrs</span>';
+          kpiSlaPct.textContent = '48.4%';
+          kpiSlaSub.textContent = '242 Met / 258 Missed';
+          kpiCust.textContent = '76K';
+          kpiCustSub.textContent = 'Cumulative impact';
+          kpiEscalated.textContent = '248';
+          kpiEscSub.textContent = '49.6% escalation rate';
+
+          ovCityChart.data.datasets[0].backgroundColor = cityData.map(() => '#06b6d4');
+          ovIncidentChart.data.datasets[0].data = [...incidentCounts];
+          ovPriorityChart.data.datasets[0].data = [180, 161, 159];
+          ovPriorityChart.data.labels = ['High: 180 (36.0%)', 'Medium: 161 (32.2%)', 'Low: 159 (31.8%)'];
+          ovSlaStatusChart.data.datasets[0].data = [242, 258];
+          ovSlaStatusChart.data.labels = ['Met: 242 (48.4%)', 'Missed: 258 (51.6%)'];
+        } else {
+          const match = cityData.find(d => d.city === selected);
+          const ratio = match.tickets / 500;
+          const estClosed = Math.round(445 * ratio);
+          const estOpen = match.tickets - estClosed;
+          const metCount = Math.round(match.tickets * (match.slaPct / 100));
+          const missedCount = match.tickets - metCount;
+          const estCust = (76 * ratio).toFixed(1);
+          const estEsc = Math.round(248 * ratio);
+          const estHigh = Math.round(180 * ratio);
+          const estMed = Math.round(161 * ratio);
+          const estLow = match.tickets - estHigh - estMed;
+
+          kpiTotal.textContent = String(match.tickets);
+          kpiTotalSub.textContent = `${selected} (${(ratio * 100).toFixed(1)}% of total)`;
+          kpiClosed.textContent = String(estClosed);
+          kpiOpenSub.textContent = `Est. Open: ${estOpen} (${((estOpen / match.tickets) * 100).toFixed(1)}%)`;
+          kpiResTime.innerHTML = `${(29.35 + (50 - match.slaPct) * 0.14).toFixed(2)} <span class="text-sm font-semibold text-slate-400">hrs</span>`;
+          kpiSlaPct.textContent = `${match.slaPct}.0%`;
+          kpiSlaSub.textContent = `${metCount} Met / ${missedCount} Missed`;
+          kpiCust.textContent = `${estCust}K`;
+          kpiCustSub.textContent = `Est. share for ${selected}`;
+          kpiEscalated.textContent = String(estEsc);
+          kpiEscSub.textContent = `${((estEsc / match.tickets) * 100).toFixed(1)}% est. rate`;
+
+          ovCityChart.data.datasets[0].backgroundColor = cityData.map(d =>
+            d.city === selected ? '#06b6d4' : 'rgba(100, 116, 139, 0.32)'
+          );
+          ovIncidentChart.data.datasets[0].data = incidentCounts.map(v => Math.max(1, Math.round(v * ratio)));
+          ovPriorityChart.data.datasets[0].data = [estHigh, estMed, estLow];
+          ovPriorityChart.data.labels = [
+            `High: ${estHigh} (${((estHigh / match.tickets) * 100).toFixed(1)}%)`,
+            `Medium: ${estMed} (${((estMed / match.tickets) * 100).toFixed(1)}%)`,
+            `Low: ${estLow} (${((estLow / match.tickets) * 100).toFixed(1)}%)`
+          ];
+          ovSlaStatusChart.data.datasets[0].data = [metCount, missedCount];
+          ovSlaStatusChart.data.labels = [
+            `Met: ${metCount} (${match.slaPct}%)`,
+            `Missed: ${missedCount} (${100 - match.slaPct}%)`
+          ];
+        }
+
+        ovCityChart.update();
+        ovIncidentChart.update();
+        ovPriorityChart.update();
+        ovSlaStatusChart.update();
+      });
+    });
+
+    // ==================== TAB 2: SLA DEEP DIVE ====================
+    const slaCitiesSorted = [...cityData].sort((a, b) => b.slaPct - a.slaPct);
+    new Chart(document.getElementById('slaCityChart'), {
+      type: 'bar',
+      data: {
+        labels: slaCitiesSorted.map(d => d.city),
+        datasets: [{
+          label: 'SLA % Met',
+          data: slaCitiesSorted.map(d => d.slaPct),
+          backgroundColor: slaCitiesSorted.map(d => d.slaPct >= 50 ? '#10b981' : d.slaPct >= 45 ? '#f59e0b' : '#f43f5e'),
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => ` SLA Compliance: ${ctx.parsed.x}%` } }
+        },
+        scales: {
+          x: { beginAtZero: true, max: 75, ticks: { callback: v => `${v}%` }, grid: { color: 'rgba(148,163,184,0.1)' } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('slaIncidentChart'), {
+      type: 'bar',
+      data: {
+        labels: ['DNS Issue', 'High Latency', 'Packet Loss', 'Internet Down', 'Circuit Down', 'Fiber Cut', 'Hardware Failure', 'BGP Flap'],
+        datasets: [{
+          label: 'SLA % Met',
+          data: [62, 55, 52, 44, 44, 44, 42, 40],
+          backgroundColor: '#06b6d4',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => ` SLA Compliance: ${ctx.parsed.y}%` } }
+        },
+        scales: {
+          y: { beginAtZero: true, max: 75, ticks: { callback: v => `${v}%` }, grid: { color: 'rgba(148,163,184,0.1)' } },
+          x: { grid: { display: false }, ticks: { maxRotation: 30, minRotation: 0, font: { size: 11 } } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('slaPriorityChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Low Priority (62%)', 'Medium Priority (45%)', 'High Priority (39%)'],
+        datasets: [{
+          data: [62, 45, 39],
+          backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
+          borderWidth: 0,
+          hoverOffset: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '62%',
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, color: '#cbd5e1', font: { size: 11 } } },
+          tooltip: { callbacks: { label: ctx => ` SLA Met: ${ctx.parsed}%` } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('slaResTimeChart'), {
+      type: 'line',
+      data: {
+        labels: ['Circuit Down', 'Hardware Failure', 'DNS Issue', 'Fiber Cut', 'High Latency', 'BGP Flap', 'Packet Loss', 'Internet Down'],
+        datasets: [{
+          label: 'Avg. Resolution Time (hrs)',
+          data: [34.5, 33.8, 32.0, 30.1, 27.6, 27.3, 26.5, 20.5],
+          borderColor: '#3b82f6',
+          backgroundColor: 'rgba(59, 130, 246, 0.18)',
+          pointBackgroundColor: '#06b6d4',
+          pointBorderColor: '#020617',
+          pointBorderWidth: 2,
+          pointRadius: 5,
+          tension: 0.3,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => ` Avg. Time: ${ctx.parsed.y} hrs` } }
+        },
+        scales: {
+          y: { min: 15, max: 38, ticks: { callback: v => `${v}h` }, grid: { color: 'rgba(148,163,184,0.1)' } },
+          x: { grid: { display: false }, ticks: { maxRotation: 25, minRotation: 0, font: { size: 11 } } }
+        }
+      }
+    });
+
+    // ==================== TAB 3: AGENT & TEAM PERFORMANCE ====================
+    new Chart(document.getElementById('agentVolumeChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Pooja ★', 'Sneha ★', 'Amit', 'Vikram', 'Karan', 'Priya', 'Arjun', 'Neha', 'Rahul', 'Riya'],
+        datasets: [{
+          label: 'Tickets Handled',
+          data: [56, 51, 51, 51, 51, 51, 49, 46, 44, 43],
+          backgroundColor: ['#06b6d4', '#06b6d4', '#3b82f6', '#3b82f6', '#3b82f6', '#3b82f6', '#64748b', '#64748b', '#64748b', '#64748b'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, max: 62, grid: { color: 'rgba(148,163,184,0.1)' } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('agentResTimeChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Vikram', 'Pooja', 'Arjun', 'Rahul', 'Amit', 'Sneha', 'Neha', 'Karan', 'Priya', 'Riya'],
+        datasets: [{
+          label: 'Avg. Resolution Hours',
+          data: [35.67, 32.55, 30.33, 29.70, 29.06, 28.16, 27.54, 26.69, 26.57, 26.37],
+          backgroundColor: ['#f43f5e', '#f59e0b', '#f59e0b', '#3b82f6', '#3b82f6', '#3b82f6', '#10b981', '#10b981', '#10b981', '#10b981'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.x.toFixed(2)} hrs` } }
+        },
+        scales: {
+          x: { beginAtZero: true, max: 40, ticks: { callback: v => `${v}h` }, grid: { color: 'rgba(148,163,184,0.1)' } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('agentSlaChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Karan', 'Priya', 'Riya', 'Sneha', 'Amit', 'Rahul', 'Arjun', 'Vikram', 'Pooja', 'Neha'],
+        datasets: [{
+          label: 'SLA % Met',
+          data: [59, 57, 51, 50, 48, 48, 47, 46, 39, 39],
+          backgroundColor: [59, 57, 51, 50, 48, 48, 47, 46, 39, 39].map(v => v >= 50 ? '#10b981' : v >= 45 ? '#f59e0b' : '#f43f5e'),
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => ` SLA Compliance: ${ctx.parsed.y}%` } }
+        },
+        scales: {
+          y: { beginAtZero: true, max: 70, ticks: { callback: v => `${v}%` }, grid: { color: 'rgba(148,163,184,0.1)' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('teamScatterChart'), {
+      type: 'scatter',
+      data: {
+        datasets: [
+          { label: 'NOC', data: [{ x: 27.4, y: 53 }], backgroundColor: '#10b981', pointRadius: 10, pointHoverRadius: 13 },
+          { label: 'Network Support', data: [{ x: 29.4, y: 46 }], backgroundColor: '#3b82f6', pointRadius: 10, pointHoverRadius: 13 },
+          { label: 'Field Operations', data: [{ x: 29.7, y: 45 }], backgroundColor: '#f59e0b', pointRadius: 10, pointHoverRadius: 13 },
+          { label: 'Service Desk', data: [{ x: 30.8, y: 50 }], backgroundColor: '#06b6d4', pointRadius: 10, pointHoverRadius: 13 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 11, padding: 12, color: '#cbd5e1', font: { size: 11 } } },
+          tooltip: {
+            callbacks: {
+              label: ctx => `${ctx.dataset.label}: ${ctx.parsed.x} hrs | SLA: ${ctx.parsed.y}%`
+            }
+          }
+        },
+        scales: {
+          x: { title: { display: true, text: 'Avg. Resolution Time (hrs)', color: '#94a3b8' }, min: 26.5, max: 31.8, grid: { color: 'rgba(148,163,184,0.1)' } },
+          y: { title: { display: true, text: 'SLA % Met', color: '#94a3b8' }, min: 42, max: 56, ticks: { callback: v => `${v}%` }, grid: { color: 'rgba(148,163,184,0.1)' } }
+        }
+      }
+    });
+
+    // ==================== TAB 4: ROOT CAUSE & IMPACT ====================
+    new Chart(document.getElementById('rcIncidentsChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Hardware Failure', 'Human Error', 'Configuration Error', 'ISP Issue', 'Power Failure', 'Fiber Damage'],
+        datasets: [{
+          label: 'Incidents',
+          data: [90, 89, 86, 80, 80, 75],
+          backgroundColor: ['#f43f5e', '#fb7185', '#f59e0b', '#3b82f6', '#3b82f6', '#10b981'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, max: 100, grid: { color: 'rgba(148,163,184,0.1)' } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('rcEscalatedChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Hardware Failure', 'Human Error', 'Configuration Error', 'Power Failure', 'ISP Issue', 'Fiber Damage'],
+        datasets: [
+          {
+            type: 'bar',
+            label: 'Escalated Tickets',
+            data: [45, 43, 42, 42, 41, 35],
+            backgroundColor: 'rgba(245, 158, 11, 0.78)',
+            borderRadius: 6,
+            order: 2
+          },
+          {
+            type: 'line',
+            label: 'Escalation Trend',
+            data: [45, 43, 42, 42, 41, 35],
+            borderColor: '#06b6d4',
+            backgroundColor: '#06b6d4',
+            borderWidth: 2.5,
+            pointRadius: 5,
+            tension: 0.25,
+            order: 1
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12, color: '#cbd5e1', font: { size: 11 } } }
+        },
+        scales: {
+          y: { beginAtZero: true, max: 52, grid: { color: 'rgba(148,163,184,0.1)' } },
+          x: { grid: { display: false }, ticks: { maxRotation: 22, minRotation: 0, font: { size: 11 } } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('rcSlaChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Human Error', 'Config. Error', 'Hardware Fail.', 'Fiber Damage', 'ISP Issue', 'Power Failure'],
+        datasets: [{
+          label: 'SLA % Met',
+          data: [57, 53, 51, 50, 41, 35],
+          backgroundColor: [57, 53, 51, 50, 41, 35].map(v => v >= 50 ? '#10b981' : v >= 40 ? '#f59e0b' : '#f43f5e'),
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => ` SLA Compliance: ${ctx.parsed.y}%` } }
+        },
+        scales: {
+          y: { beginAtZero: true, max: 70, ticks: { callback: v => `${v}%` }, grid: { color: 'rgba(148,163,184,0.1)' } },
+          x: { grid: { display: false }, ticks: { maxRotation: 25, minRotation: 0, font: { size: 11 } } }
+        }
+      }
+    });
+
+    // ==================== TAB NAVIGATION LOGIC ====================
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        navButtons.forEach(b => b.classList.remove('active'));
+        tabPanes.forEach(p => p.classList.remove('active'));
+
+        btn.classList.add('active');
+        document.getElementById(`tab-${target}`).classList.add('active');
+      });
+    });
+
+    // ==================== DAX MODAL CONTROLS ====================
+    const daxModal = document.getElementById('daxModal');
+    const openDax = () => {
+      daxModal.classList.remove('hidden');
+      daxModal.classList.add('flex');
+    };
+    const closeDax = () => {
+      daxModal.classList.add('hidden');
+      daxModal.classList.remove('flex');
+    };
+
+    document.getElementById('openDaxModal').addEventListener('click', openDax);
+    document.getElementById('closeDaxModal').addEventListener('click', closeDax);
+    document.getElementById('doneDaxModal').addEventListener('click', closeDax);
+    daxModal.addEventListener('click', (e) => {
+      if (e.target === daxModal) closeDax();
+    });
+  </script>
+</body>
+</html>
